@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – MegaFXPro</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary:#0B5FFF; --accent:#00C2A8; --dark:#0B1220; --gray:#64748B; --border:#E2E8F0; --light:#F8FAFC; --success:#10B981; }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Inter,system-ui,sans-serif;background:var(--light);color:var(--dark)}
+    .nav{background:var(--dark);color:#fff;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-weight:800;display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+    .container{max-width:1100px;margin:0 auto;padding:28px 24px}
+    h1{font-size:1.6rem;font-weight:800;margin-bottom:20px}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px}
+    .stat{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px}
+    .stat .n{font-size:1.6rem;font-weight:800}
+    .stat .l{font-size:.85rem;color:var(--gray)}
+    .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:20px}
+    .card h3{margin-bottom:14px}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+    th{color:var(--gray);font-weight:600}
+    .btn{padding:8px 14px;border-radius:8px;font-weight:600;font-size:.85rem;border:none;cursor:pointer}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-outline{background:transparent;border:1.5px solid var(--border)}
+    .badge{padding:3px 8px;border-radius:50px;font-size:.72rem;font-weight:700}
+    .badge-ok{background:#ECFDF5;color:var(--success)}
+    .badge-pending{background:#FEF3C7;color:#D97706}
+    .tabs{display:flex;gap:8px;margin-bottom:20px}
+    .tabs button{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;font-weight:600}
+    .tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .panel{display:none}.panel.active{display:block}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="/" class="logo"><img src="/logo.png" alt="MegaFXPro" style="height:36px;width:auto;border-radius:8px;vertical-align:middle;margin-right:8px" /> MegaFXPro Admin
+    </a>
+    <div>
+      <a href="/dashboard" style="color:#94A3B8;margin-right:16px;text-decoration:none">Member view</a>
+      <button class="btn btn-outline" style="color:#fff;border-color:#475569" onclick="logout()">Log out</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Operations Control</h1>
+    <div class="stats" id="stats"></div>
+
+    <div class="tabs">
+      <button class="active" data-tab="payments">Payments</button>
+      <button data-tab="licenses">Licenses</button>
+      <button data-tab="users">Users</button>
+      <button data-tab="settings">Settings</button>
+    </div>
+
+    <div class="panel active" id="panel-payments">
+      <div class="card">
+        <h3>All Payments</h3>
+        <div id="paymentsTable">Loading…</div>
+      </div>
+    </div>
+    <div class="panel" id="panel-licenses">
+      <div class="card">
+        <h3>Licenses</h3>
+        <div id="licensesTable">Loading…</div>
+      </div>
+    </div>
+    <div class="panel" id="panel-users">
+      <div class="card">
+        <h3>Users</h3>
+        <div id="usersTable">Loading…</div>
+      </div>
+    </div>
+    <div class="panel" id="panel-settings">
+      <div class="card">
+        <h3>Site Settings</h3>
+        <div id="settingsBox">Loading…</div>
+        <h3 style="margin-top:24px">Marz Balance</h3>
+        <button class="btn btn-outline" onclick="loadMarz()">Refresh Marz balance</button>
+        <pre id="marzBal" style="margin-top:12px;background:var(--light);padding:12px;border-radius:8px;font-size:.85rem;overflow:auto"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function api(path, opts = {}) {
+      const res = await fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...opts });
+      if (res.status === 401 || res.status === 403) { window.location.href = '/login'; return; }
+      return res.json();
+    }
+
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    async function loadStats() {
+      const s = await api('/api/admin/stats');
+      if (!s) return;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><div class="n">${s.totalUsers}</div><div class="l">Members</div></div>
+        <div class="stat"><div class="n">${s.activeLicenses}</div><div class="l">Active licenses</div></div>
+        <div class="stat"><div class="n">${s.completedPayments}</div><div class="l">Paid orders</div></div>
+        <div class="stat"><div class="n">$${s.revenueUSD}</div><div class="l">Revenue (USD)</div></div>
+        <div class="stat"><div class="n">${s.pendingVerification}</div><div class="l">Awaiting verification</div></div>
+      `;
+    }
+
+    async function loadPayments() {
+      const list = await api('/api/admin/payments') || [];
+      document.getElementById('paymentsTable').innerHTML = list.length ? `<table><thead><tr><th>Date</th><th>Email</th><th>Plan</th><th>Amount</th><th>Status</th><th>Ref</th><th></th></tr></thead><tbody>
+        ${list.map(p => `<tr>
+          <td>${new Date(p.createdAt).toLocaleString()}</td>
+          <td>${p.email}</td>
+          <td>${p.plan}</td>
+          <td>$${p.amountUSD}</td>
+          <td><span class="badge ${p.status==='completed'?'badge-ok':p.status==='awaiting_verification'?'badge-pending':''}">${p.status}</span></td>
+          <td><code style="font-size:.75rem">${(p.reference||'').slice(0,8)}…</code></td>
+          <td>${p.status!=='completed'?`<button class="btn btn-primary" onclick="completePay('${p.id}')">Mark paid + issue license</button>`:''}</td>
+        </tr>`).join('')}
+      </tbody></table>` : '<p>No payments</p>';
+    }
+
+    async function completePay(id) {
+      if (!confirm('Mark as paid and issue license?')) return;
+      const r = await api(`/api/admin/payments/${id}/complete`, { method: 'POST' });
+      alert(r?.message || r?.error || 'Done');
+      loadStats(); loadPayments(); loadLicenses();
+    }
+
+    async function loadLicenses() {
+      const list = await api('/api/licenses') || [];
+      document.getElementById('licensesTable').innerHTML = list.length ? `<table><thead><tr><th>Key</th><th>Email</th><th>Plan</th><th>Status</th><th>Accounts</th><th>Expires</th><th></th></tr></thead><tbody>
+        ${list.map(l => `<tr>
+          <td><code>${l.key}</code></td>
+          <td>${l.email}</td>
+          <td>${l.plan}</td>
+          <td>${l.status}</td>
+          <td>${(l.mt5Accounts||[]).join(', ')||'—'}</td>
+          <td>${l.expiresAt?new Date(l.expiresAt).toLocaleDateString():'Never'}</td>
+          <td>${l.status==='active'?`<button class="btn btn-outline" onclick="revoke('${l.id}')">Revoke</button>`:''}</td>
+        </tr>`).join('')}
+      </tbody></table>` : '<p>No licenses</p>';
+    }
+
+    async function revoke(id) {
+      if (!confirm('Revoke this license?')) return;
+      await api(`/api/licenses/${id}/revoke`, { method: 'POST' });
+      loadLicenses(); loadStats();
+    }
+
+    async function loadUsers() {
+      const list = await api('/api/admin/users') || [];
+      document.getElementById('usersTable').innerHTML = `<table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead><tbody>
+        ${list.map(u => `<tr><td>${u.name}</td><td>${u.email}</td><td>${u.role}</td><td>${new Date(u.createdAt).toLocaleDateString()}</td></tr>`).join('')}
+      </tbody></table>`;
+    }
+
+    async function loadSettings() {
+      const s = await api('/api/admin/settings') || {};
+      document.getElementById('settingsBox').innerHTML = `
+        <p><strong>EA Version:</strong> ${s.eaVersion || '1.0.0'}</p>
+        <p><strong>EA Filename:</strong> ${s.eaFilename || 'MegaFXPro.ex5'}</p>
+        <p style="margin-top:12px;color:var(--gray);font-size:.9rem">Upload the real .ex5 file into the server <code>uploads/</code> folder as MegaFXPro.ex5 to enable downloads.</p>
+      `;
+    }
+
+    async function loadMarz() {
+      const d = await api('/api/admin/marz/balance');
+      document.getElementById('marzBal').textContent = JSON.stringify(d, null, 2);
+    }
+
+    async function logout() {
+      await api('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+
+    loadStats(); loadPayments(); loadLicenses(); loadUsers(); loadSettings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Dashboard – MegaFXPro</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary:#0B5FFF; --accent:#00C2A8; --dark:#0B1220; --gray:#64748B; --border:#E2E8F0; --light:#F8FAFC; --success:#10B981; --danger:#EF4444; }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Inter,system-ui,sans-serif;background:var(--light);color:var(--dark);min-height:100vh}
+    .nav{background:#0B1220;border-bottom:1px solid #1e293b;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:12px;font-weight:800;text-decoration:none;color:#fff;font-size:1.15rem}
+    .logo img{height:40px;width:auto;border-radius:8px}
+    .nav-right{display:flex;align-items:center;gap:16px}
+    .nav-right span{font-size:.9rem;color:#94a3b8}
+    .btn{padding:10px 18px;border-radius:8px;font-weight:600;font-size:.9rem;border:none;cursor:pointer;transition:.15s}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:#0847C7}
+    .btn-outline{background:transparent;border:1.5px solid #334155;color:#e2e8f0}
+    .btn-outline:hover{border-color:#64748b}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .container{max-width:1100px;margin:0 auto;padding:32px 24px}
+    h1{font-size:1.75rem;font-weight:800;margin-bottom:8px}
+    .sub{color:var(--gray);margin-bottom:28px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}}
+    .card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+    .card h3{font-size:1.05rem;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+    .stat{font-size:1.8rem;font-weight:800}
+    .badge{display:inline-block;padding:4px 10px;border-radius:50px;font-size:.75rem;font-weight:700}
+    .badge-ok{background:#ECFDF5;color:var(--success)}
+    .badge-pending{background:#FEF3C7;color:#D97706}
+    .badge-off{background:#FEF2F2;color:#EF4444}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}
+    th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+    th{color:var(--gray);font-weight:600}
+    .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+    @media(max-width:700px){.plans{grid-template-columns:1fr}}
+    .plan{border:1.5px solid var(--border);border-radius:12px;padding:20px;text-align:center;transition:.2s}
+    .plan.popular{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+    .plan h4{margin-bottom:8px}
+    .plan .price{font-size:1.6rem;font-weight:800;margin:8px 0}
+    input,select{padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;width:100%;margin-bottom:10px}
+    .msg{padding:12px;border-radius:8px;margin:12px 0;font-size:.9rem;display:none}
+    .msg-ok{background:#ECFDF5;color:#065F46}
+    .msg-err{background:#FEF2F2;color:#991B1B}
+    .support{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:16px;margin-bottom:24px;font-size:.9rem}
+    .support a{color:var(--primary);font-weight:600;text-decoration:none}
+    .steps{background:var(--light);border-radius:12px;padding:16px;margin-top:12px;font-size:.9rem;line-height:1.6}
+    .steps ol{margin-left:18px}
+    code{background:#F1F5F9;padding:2px 6px;border-radius:4px;font-size:.85em}
+    /* Live rates ticker */
+    .ticker{display:flex;gap:12px;overflow-x:auto;padding:12px 0;margin-bottom:20px}
+    .tick{background:#0B1220;color:#e2e8f0;border-radius:10px;padding:10px 16px;min-width:140px;flex-shrink:0}
+    .tick .sym{font-weight:700;font-size:.85rem;color:#94a3b8}
+    .tick .px{font-size:1.1rem;font-weight:800;margin-top:2px}
+    .tick .ch{font-size:.75rem;color:var(--accent)}
+    .section-title{font-size:1.25rem;font-weight:700;margin:32px 0 16px}
+    .live-dot{width:8px;height:8px;background:var(--success);border-radius:50%;display:inline-block;animation:pulse 1.5s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+    .mt5-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .mt5-form input{flex:1;min-width:140px;margin:0}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a href="/" class="logo">
+      <img src="/logo.png" alt="MegaFXPro" />
+      MegaFXPro
+    </a>
+    <div class="nav-right">
+      <span id="userName">Member</span>
+      <button class="btn btn-outline" onclick="logout()">Log out</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Member Dashboard</h1>
+    <p class="sub">Buy a license, connect MetaTrader 5, download the real trading bot and start automated trading.</p>
+
+    <div class="support">
+      <strong>Support:</strong>
+      Phone / WhatsApp <a href="tel:+256779019391">0779019391</a> ·
+      Email <a href="mailto:agentisaac1010@gmail.com">agentisaac1010@gmail.com</a>
+    </div>
+
+    <!-- Live market rates -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span class="live-dot"></span>
+      <strong style="font-size:.9rem">Live Market Rates</strong>
+      <span id="ratesUpdated" style="font-size:.8rem;color:var(--gray)"></span>
+    </div>
+    <div class="ticker" id="ticker">
+      <div class="tick"><div class="sym">Loading…</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Active Licenses</h3>
+        <div class="stat" id="licCount">–</div>
+      </div>
+      <div class="card">
+        <h3>Quick Actions</h3>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="document.getElementById('buy').scrollIntoView({behavior:'smooth'})">Buy License</button>
+        <a href="/download/ea" class="btn btn-outline" style="display:block;text-align:center;text-decoration:none;color:var(--dark);border-color:var(--border)">Download EA (.ex5)</a>
+        <a href="/download/source" class="btn btn-outline" style="display:block;text-align:center;text-decoration:none;color:var(--dark);border-color:var(--border);margin-top:8px">Download Source (.mq5)</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:28px">
+      <h3>Your Licenses & MT5 Connection</h3>
+      <div class="steps">
+        <ol>
+          <li>Buy a plan below and complete MarzPay payment – <strong>subscription activates immediately</strong> on success.</li>
+          <li>Copy your license key from the table.</li>
+          <li><strong>Link your MT5 account number</strong> (the login number shown in MetaTrader).</li>
+          <li>In MT5: Tools → Options → Expert Advisors → allow WebRequest for this website URL.</li>
+          <li>Attach MegaFXPro EA to an H1 chart, paste license key + server URL, enable AutoTrading.</li>
+        </ol>
+      </div>
+      <div id="licenses" style="margin-top:16px"><p style="color:var(--gray)">Loading…</p></div>
+    </div>
+
+    <div class="card" id="buy" style="margin-bottom:28px">
+      <h3>Buy License – Instant Activation via MarzPay</h3>
+      <p style="color:var(--gray);font-size:.9rem;margin-bottom:12px">
+        Pay securely with card or mobile money (MTN / Airtel). License is issued and subscription becomes <strong>active immediately</strong> when payment succeeds.
+      </p>
+      <div class="plans">
+        <div class="plan">
+          <h4>Starter</h4>
+          <div class="price">$30</div>
+          <p style="font-size:.85rem;color:var(--gray)">1 MT5 account · 6 months</p>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="startPay('starter')">Buy Starter</button>
+        </div>
+        <div class="plan popular">
+          <h4>Pro <span class="badge badge-ok">Popular</span></h4>
+          <div class="price">$90</div>
+          <p style="font-size:.85rem;color:var(--gray)">3 MT5 accounts · 12 months</p>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="startPay('pro')">Buy Pro</button>
+        </div>
+        <div class="plan">
+          <h4>Lifetime</h4>
+          <div class="price">$300</div>
+          <p style="font-size:.85rem;color:var(--gray)">Unlimited accounts · Forever</p>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="startPay('lifetime')">Buy Lifetime</button>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;max-width:400px">
+        <label style="font-size:.85rem;font-weight:600">Payment method</label>
+        <select id="payMethod">
+          <option value="card">Card</option>
+          <option value="mobile">Mobile Money (MTN / Airtel)</option>
+        </select>
+        <div id="phoneWrap" style="display:none">
+          <label style="font-size:.85rem;font-weight:600">Phone number</label>
+          <input id="payPhone" placeholder="e.g. 2567XXXXXXXX" />
+        </div>
+        <label style="font-size:.85rem;font-weight:600">Country</label>
+        <select id="payCountry">
+          <option value="UG">Uganda (UGX)</option>
+          <option value="KE">Kenya (KES)</option>
+        </select>
+      </div>
+      <div id="payMsg" class="msg"></div>
+      <div id="payResult" style="display:none;margin-top:12px"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:28px">
+      <h3>Recent Bot Trades <span style="font-size:.8rem;font-weight:500;color:var(--gray)">(reported by your EA)</span></h3>
+      <div id="trades"><p style="color:var(--gray)">No trades reported yet. Once the EA is running it can send updates here.</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Payment History</h3>
+      <div id="payments"><p style="color:var(--gray)">Loading…</p></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('payMethod').addEventListener('change', (e) => {
+      document.getElementById('phoneWrap').style.display = e.target.value === 'mobile' ? 'block' : 'none';
+    });
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts
+      });
+      if (res.status === 401) { window.location.href = '/login'; return null; }
+      const data = await res.json().catch(() => ({}));
+      return data;
+    }
+
+    async function loadRates() {
+      try {
+        const data = await fetch('/api/market/rates').then(r => r.json());
+        if (!data || !data.rates) return;
+        document.getElementById('ratesUpdated').textContent = 'Updated ' + new Date(data.updatedAt).toLocaleTimeString();
+        document.getElementById('ticker').innerHTML = data.rates.map(r => `
+          <div class="tick">
+            <div class="sym">${r.symbol}</div>
+            <div class="px">${r.bid}</div>
+            <div class="ch">Ask ${r.ask}</div>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function load() {
+      const me = await api('/api/auth/me');
+      if (!me || me.error) return;
+      document.getElementById('userName').textContent = me.name || me.email;
+
+      const licenses = await api('/api/licenses/my') || [];
+      document.getElementById('licCount').textContent = licenses.filter(l => l.valid).length;
+      if (!licenses.length) {
+        document.getElementById('licenses').innerHTML = '<p style="color:var(--gray)">No licenses yet. Purchase a plan below — activation is instant after successful payment.</p>';
+      } else {
+        document.getElementById('licenses').innerHTML = `<table><thead><tr><th>Key</th><th>Plan</th><th>Status</th><th>Expires</th><th>Linked MT5</th><th>Connect Bot</th></tr></thead><tbody>
+          ${licenses.map(l => `<tr>
+            <td><code>${l.key}</code></td>
+            <td>${l.plan}</td>
+            <td><span class="badge ${l.valid ? 'badge-ok' : 'badge-off'}">${l.status}</span></td>
+            <td>${l.expiresAt ? new Date(l.expiresAt).toLocaleDateString() : 'Never'}</td>
+            <td>${(l.mt5Accounts||[]).length ? (l.mt5Accounts||[]).map(a => `<div style="margin-bottom:4px"><code>${a}</code> <button class="btn btn-outline" style="padding:2px 8px;font-size:.75rem;color:var(--dark);border-color:var(--border)" onclick="unlinkAccount('${l.id}','${a}')">Unlink</button></div>`).join('') : '<span style="color:var(--gray)">None linked</span>'}</td>
+            <td>
+              ${l.valid ? `
+                <div class="mt5-form">
+                  <input id="mt5-${l.id}" placeholder="MT5 login e.g. 12345678" />
+                  <button class="btn btn-primary" style="padding:8px 12px;font-size:.8rem" onclick="bindAccount('${l.id}')">Link Account</button>
+                </div>
+              ` : ''}
+            </td>
+          </tr>`).join('')}
+        </tbody></table>`;
+      }
+
+      const payments = await api('/api/payments/my') || [];
+      if (!payments.length) {
+        document.getElementById('payments').innerHTML = '<p style="color:var(--gray)">No payments yet.</p>';
+      } else {
+        document.getElementById('payments').innerHTML = `<table><thead><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Status</th><th>Ref</th></tr></thead><tbody>
+          ${payments.map(p => `<tr>
+            <td>${new Date(p.createdAt).toLocaleString()}</td>
+            <td>${p.plan}</td>
+            <td>$${p.amountUSD}</td>
+            <td><span class="badge ${p.status==='completed'?'badge-ok':p.status==='processing'||p.status==='awaiting_verification'?'badge-pending':'badge-off'}">${p.status}</span></td>
+            <td><code style="font-size:.75rem">${(p.reference||'').slice(0,13)}…</code></td>
+          </tr>`).join('')}
+        </tbody></table>`;
+      }
+
+      // Trades
+      const trades = await api('/api/market/trades') || [];
+      if (trades.length) {
+        document.getElementById('trades').innerHTML = `<table><thead><tr><th>Time</th><th>Symbol</th><th>Type</th><th>Volume</th><th>Price</th><th>SL/TP</th><th>Status</th></tr></thead><tbody>
+          ${trades.map(t => `<tr>
+            <td>${new Date(t.openedAt || t.createdAt).toLocaleString()}</td>
+            <td>${t.symbol}</td>
+            <td>${t.type}</td>
+            <td>${t.volume}</td>
+            <td>${t.openPrice}</td>
+            <td>${t.sl} / ${t.tp}</td>
+            <td><span class="badge ${t.status==='open'?'badge-ok':'badge-pending'}">${t.status}</span></td>
+          </tr>`).join('')}
+        </tbody></table>`;
+      }
+    }
+
+    let pollTimer = null;
+    async function startPay(plan) {
+      const msg = document.getElementById('payMsg');
+      const result = document.getElementById('payResult');
+      msg.style.display = 'none';
+      result.style.display = 'none';
+      if (pollTimer) clearInterval(pollTimer);
+
+      const method = document.getElementById('payMethod').value === 'mobile' ? 'mobile' : 'card';
+      const phone = document.getElementById('payPhone').value.trim();
+      const country = document.getElementById('payCountry').value;
+      if (method === 'mobile' && !phone) {
+        msg.className = 'msg msg-err';
+        msg.textContent = 'Enter your mobile money phone number';
+        msg.style.display = 'block';
+        return;
+      }
+
+      const data = await api('/api/payments/initiate', {
+        method: 'POST',
+        body: JSON.stringify({
+          plan,
+          method: method === 'mobile' ? 'mobile_money' : 'card',
+          phone_number: phone || undefined,
+          country
+        })
+      });
+
+      if (!data || data.error) {
+        msg.className = 'msg msg-err';
+        msg.textContent = data?.error || 'Failed to start payment';
+        msg.style.display = 'block';
+        return;
+      }
+
+      result.style.display = 'block';
+      result.innerHTML = `
+        <div class="card" style="background:var(--light);border-color:var(--accent)">
+          <p><strong>Reference:</strong> <code>${data.reference}</code></p>
+          <p style="margin:8px 0">${data.message}</p>
+          ${data.redirect_url ? `<p><a href="${data.redirect_url}" target="_blank" class="btn btn-primary" style="display:inline-block;margin-top:8px">Complete payment on Marz →</a></p>` : ''}
+          <p id="pollStatus" style="margin-top:12px;font-size:.9rem;color:var(--gray)">Waiting for payment confirmation… subscription will activate automatically.</p>
+        </div>`;
+
+      // Poll every 4s for immediate activation feedback
+      let tries = 0;
+      pollTimer = setInterval(async () => {
+        tries++;
+        const st = await api('/api/payments/status/' + data.paymentId);
+        if (st && st.activated) {
+          clearInterval(pollTimer);
+          document.getElementById('pollStatus').innerHTML = '<span style="color:var(--success);font-weight:700">✓ Payment confirmed! Your subscription is now ACTIVE. License key appears above.</span>';
+          load();
+        } else if (tries > 45) {
+          clearInterval(pollTimer);
+          document.getElementById('pollStatus').textContent = 'Still processing. Refresh the page in a minute or contact support if it takes longer.';
+        }
+      }, 4000);
+
+      load();
+    }
+
+    async function bindAccount(licenseId) {
+      const input = document.getElementById('mt5-' + licenseId);
+      const mt5 = (input?.value || '').trim();
+      if (!mt5) { alert('Enter your MT5 account number (login)'); return; }
+      const data = await api(`/api/licenses/${licenseId}/bind-account`, {
+        method: 'POST',
+        body: JSON.stringify({ mt5Account: mt5 })
+      });
+      if (data?.error) alert(data.error);
+      else { alert(data.message || 'Account linked successfully. You can now run the EA on this account.'); load(); }
+    }
+
+    async function unlinkAccount(licenseId, account) {
+      if (!confirm('Unlink MT5 account ' + account + '?')) return;
+      await api(`/api/licenses/${licenseId}/unlink-account`, {
+        method: 'POST',
+        body: JSON.stringify({ mt5Account: account })
+      });
+      load();
+    }
+
+    async function logout() {
+      await api('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+
+    load();
+    loadRates();
+    setInterval(loadRates, 30000);
+  </script>
+</body>
+</html>

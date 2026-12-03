@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MegaFXPro – Automated Forex Trading Robot</title>
+  <link rel="icon" href="/logo.png" type="image/png">
+  <meta name="description" content="MegaFXPro is a professional MetaTrader 5 Expert Advisor that trades major Forex pairs with strict risk management. Trend + Pullback strategy with partial take-profit and trailing stops." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0B5FFF;
+      --primary-dark: #0847C7;
+      --accent: #00C2A8;
+      --dark: #0B1220;
+      --dark-2: #111827;
+      --gray: #64748B;
+      --light: #F8FAFC;
+      --white: #FFFFFF;
+      --danger: #EF4444;
+      --success: #10B981;
+      --border: #E2E8F0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--dark);
+      background: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ========== NAVBAR ========== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: var(--dark);
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--gray);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--primary); }
+
+    .nav-cta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(11,95,255,0.25);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--dark);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-lg {
+      padding: 16px 32px;
+      font-size: 1.05rem;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-accent:hover {
+      background: #00A890;
+      transform: translateY(-1px);
+    }
+
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    /* ========== HERO ========== */
+    .hero {
+      padding: 160px 0 100px;
+      background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -100px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(11,95,255,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 24px;
+    }
+
+    .hero-badge span {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .hero h1 {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+      color: var(--dark);
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 1.2rem;
+      color: var(--gray);
+      max-width: 520px;
+      margin-bottom: 36px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+    }
+
+    .stat-item h3 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--dark);
+    }
+
+    .stat-item p {
+      font-size: 0.9rem;
+      color: var(--gray);
+    }
+
+    .hero-card {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.1);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+
+    .hero-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .hero-card-header h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .live-badge {
+      background: #ECFDF5;
+      color: var(--success);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 50px;
+    }
+
+    .pair-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pair-row:last-child { border-bottom: none; }
+
+    .pair-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .pair-side {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .side-buy { background: #ECFDF5; color: var(--success); }
+    .side-sell { background: #FEF2F2; color: var(--danger); }
+
+    .pair-pnl {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .pnl-pos { color: var(--success); }
+    .pnl-neg { color: var(--danger); }
+
+    /* ========== SECTIONS ========== */
+    section {
+      padding: 100px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 60px;
+    }
+
+    .section-header .eyebrow {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      color: var(--dark);
+    }
+
+    .section-header p {
+      font-size: 1.1rem;
+      color: var(--gray);
+    }
+
+    /* ========== HOW IT WORKS ========== */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .step-card {
+      background: var(--light);
+      border-radius: 16px;
+      padding: 36px 28px;
+      text-align: center;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+    }
+
+    .step-card:hover {
+      background: white;
+      border-color: var(--border);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+      transform: translateY(-4px);
+    }
+
+    .step-num {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      font-weight: 800;
+      font-size: 1.2rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .step-card h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .step-card p {
+      color: var(--gray);
+      font-size: 0.95rem;
+    }
+
+    /* ========== FEATURES ========== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      display: flex;
+      gap: 20px;
+      padding: 28px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.25s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 10px 30px rgba(11,95,255,0.08);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      background: #EFF6FF;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      color: var(--gray);
+      font-size: 0.95rem;
+    }
+
+    /* ========== STRATEGY ========== */
+    .strategy-section {
+      background: var(--dark);
+      color: white;
+    }
+
+    .strategy-section .section-header h2 { color: white; }
+    .strategy-section .section-header p { color: #94A3B8; }
+    .strategy-section .eyebrow { color: var(--accent); }
+
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .strategy-list {
+      list-style: none;
+    }
+
+    .strategy-list li {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .strategy-list .check {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      background: rgba(0,194,168,0.15);
+      color: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .strategy-list h4 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .strategy-list p {
+      color: #94A3B8;
+      font-size: 0.95rem;
+    }
+
+    .strategy-visual {
+      background: var(--dark-2);
+      border-radius: 20px;
+      padding: 32px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .strategy-visual h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #94A3B8;
+    }
+
+    .rule-box {
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rule-box span:first-child {
+      font-weight: 500;
+      color: #CBD5E1;
+    }
+
+    .rule-box span:last-child {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* ========== PRICING ========== */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .price-card {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 28px;
+      text-align: center;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .price-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+    }
+
+    .price-card.popular {
+      border-color: var(--primary);
+      box-shadow: 0 12px 40px rgba(11,95,255,0.12);
+    }
+
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 50px;
+    }
+
+    .price-card h3 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .price-card .price {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--dark);
+      margin: 16px 0 8px;
+    }
+
+    .price-card .price span {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--gray);
+    }
+
+    .price-card .period {
+      color: var(--gray);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    .price-features {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .price-features li {
+      padding: 10px 0;
+      font-size: 0.95rem;
+      color: var(--dark-2);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-features li::before {
+      content: '✓';
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    /* ========== FAQ ========== */
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      background: white;
+      border: none;
+      padding: 20px 24px;
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--dark);
+    }
+
+    .faq-question:hover { background: var(--light); }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .faq-answer-inner {
+      padding: 0 24px 20px;
+      color: var(--gray);
+      font-size: 0.98rem;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+    }
+
+    .faq-item.open .faq-question span {
+      transform: rotate(45deg);
+    }
+
+    .faq-question span {
+      font-size: 1.4rem;
+      transition: transform 0.2s;
+      color: var(--primary);
+    }
+
+    /* ========== CTA ========== */
+    .cta-section {
+      background: linear-gradient(135deg, var(--primary) 0%, #0039A6 100%);
+      color: white;
+      text-align: center;
+      padding: 80px 0;
+    }
+
+    .cta-section h2 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .cta-section p {
+      font-size: 1.15rem;
+      opacity: 0.9;
+      max-width: 500px;
+      margin: 0 auto 36px;
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      background: var(--dark);
+      color: #94A3B8;
+      padding: 60px 0 30px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand .logo {
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .footer-brand p {
+      font-size: 0.95rem;
+      max-width: 280px;
+    }
+
+    .footer-col h4 {
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .footer-col a {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover { color: white; }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    .risk-disclaimer {
+      background: #1E293B;
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      margin-top: 24px;
+      color: #94A3B8;
+    }
+
+    /* ========== MODAL ========== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,18,32,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 420px;
+      padding: 40px 32px;
+      position: relative;
+      animation: modalIn 0.3s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      color: var(--gray);
+      margin-bottom: 28px;
+      font-size: 0.95rem;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--dark);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    .modal .btn {
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 900px) {
+      .hero-grid, .strategy-grid, .pricing-grid, .steps, .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 { font-size: 2.4rem; }
+      .hero-stats { gap: 24px; }
+
+      .nav-links { display: none; }
+      .mobile-toggle { display: block; }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 130px 0 70px; }
+      .hero-actions { flex-direction: column; }
+      .btn-lg { width: 100%; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <img src="/logo.png" alt="MegaFXPro" style="height:40px;width:auto;border-radius:8px" />
+        MegaFXPro
+      </a>
+
+      <div class="nav-links">
+        <a href="#how-it-works">How it Works</a>
+        <a href="#features">Features</a>
+        <a href="#strategy">Strategy</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </div>
+
+      <div class="nav-cta">
+        <button class="btn btn-outline" onclick="window.location.href='/login'">Log In</button>
+        <button class="btn btn-primary" onclick="window.location.href='/register'">Get Started</button>
+      </div>
+
+      <button class="mobile-toggle" onclick="toggleMobile()">☰</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          <span></span> Live on MetaTrader 5
+        </div>
+        <h1>Trade Forex with<br><span>MegaFXPro</span></h1>
+        <p class="hero-desc">
+          A professional Expert Advisor that finds high-probability trend pullbacks, manages risk automatically, and runs 24/5 on your MT5 account.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" onclick="window.location.href='/register'">Start Free Trial</button>
+          <a href="#how-it-works" class="btn btn-outline btn-lg">See How It Works</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <h3>H1 + H4</h3>
+            <p>Multi-timeframe</p>
+          </div>
+          <div class="stat-item">
+            <h3>1%</h3>
+            <p>Risk per trade</p>
+          </div>
+          <div class="stat-item">
+            <h3>2.5R</h3>
+            <p>Target reward</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <h4>Recent Signals</h4>
+          <div class="live-badge">● LIVE</div>
+        </div>
+        <div class="pair-row">
+          <div>
+            <div class="pair-name">EURUSD</div>
+            <div style="font-size:0.8rem;color:#64748B">H1 Pullback</div>
+          </div>
+          <div class="pair-side side-buy">BUY</div>
+          <div class="pair-pnl pnl-pos">+1.8R</div>
+        </div>
+        <div class="pair-row">
+          <div>
+            <div class="pair-name">GBPUSD</div>
+            <div style="font-size:0.8rem;color:#64748B">H1 Pullback</div>
+          </div>
+          <div class="pair-side side-sell">SELL</div>
+          <div class="pair-pnl pnl-pos">+2.1R</div>
+        </div>
+        <div class="pair-row">
+          <div>
+            <div class="pair-name">USDJPY</div>
+            <div style="font-size:0.8rem;color:#64748B">H1 Pullback</div>
+          </div>
+          <div class="pair-side side-buy">BUY</div>
+          <div class="pair-pnl pnl-neg">-0.9R</div>
+        </div>
+        <div class="pair-row">
+          <div>
+            <div class="pair-name">AUDUSD</div>
+            <div style="font-size:0.8rem;color:#64748B">H1 Pullback</div>
+          </div>
+          <div class="pair-side side-buy">BUY</div>
+          <div class="pair-pnl pnl-pos">+1.4R</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Simple Process</div>
+        <h2>How MegaFXPro Works</h2>
+        <p>From download to live trading in three clear steps. No complicated setup required.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Get Your License</h3>
+          <p>Choose a plan, create your account, and receive your personal license key linked to your MT5 account number.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Install on MT5</h3>
+          <p>Download the Expert Advisor, place it in your MT5 Experts folder, and attach it to an H1 chart of your preferred pairs.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Let It Trade</h3>
+          <p>The robot automatically finds setups, manages risk, takes partial profits, and trails remaining positions. You stay in control.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" style="background: var(--light);">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Why MegaFXPro</div>
+        <h2>Built for Serious Traders</h2>
+        <p>Every feature is designed around capital protection and consistent execution.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <div>
+            <h3>Multi-Timeframe Trend Filter</h3>
+            <p>Only trades in the direction of the H4 trend using EMA 50/200. Avoids fighting the bigger picture.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <div>
+            <h3>Smart Pullback Entries</h3>
+            <p>Waits for price to return to the EMA 20 on H1 with RSI and ADX confirmation before entering.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <div>
+            <h3>Strict Risk Management</h3>
+            <p>Fixed percentage risk per trade (default 1%). ATR-based stops. Maximum open trades limit.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💰</div>
+          <div>
+            <h3>Partial Take-Profit + Break-Even</h3>
+            <p>Closes 50% at 1R, moves stop to break-even, then trails the rest for bigger winners.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🕐</div>
+          <div>
+            <h3>Session Filter</h3>
+            <p>Trades only during London and New York sessions when liquidity and movement are best.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔒</div>
+          <div>
+            <h3>License Protection</h3>
+            <p>Account-number locked + expiry date. You control who can use the robot.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRATEGY -->
+  <section class="strategy-section" id="strategy">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">The Edge</div>
+        <h2>Strategy at a Glance</h2>
+        <p>A transparent, rules-based system. No black-box mystery.</p>
+      </div>
+
+      <div class="strategy-grid">
+        <ul class="strategy-list">
+          <li>
+            <div class="check">✓</div>
+            <div>
+              <h4>H4 Trend Direction</h4>
+              <p>EMA 50 above/below EMA 200 decides whether we only look for buys or sells.</p>
+            </div>
+          </li>
+          <li>
+            <div class="check">✓</div>
+            <div>
+              <h4>H1 Pullback + Confirmation</h4>
+              <p>Price must touch EMA 20, RSI must be neutral, ADX must show real trend strength, and the candle must be decisive.</p>
+            </div>
+          </li>
+          <li>
+            <div class="check">✓</div>
+            <div>
+              <h4>ATR-Based Risk</h4>
+              <p>Stop loss = 1.5 × ATR. Take profit target = 2.5R. Position size calculated from your chosen risk %.</p>
+            </div>
+          </li>
+          <li>
+            <div class="check">✓</div>
+            <div>
+              <h4>Intelligent Trade Management</h4>
+              <p>Partial close at 1R → Break-even → Trailing stop on the remaining position.</p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="strategy-visual">
+          <h4>Default Risk Parameters</h4>
+          <div class="rule-box">
+            <span>Risk per trade</span>
+            <span>1.0%</span>
+          </div>
+          <div class="rule-box">
+            <span>Stop Loss</span>
+            <span>1.5 × ATR</span>
+          </div>
+          <div class="rule-box">
+            <span>Take Profit</span>
+            <span>2.5R</span>
+          </div>
+          <div class="rule-box">
+            <span>Partial Close</span>
+            <span>50% at 1R</span>
+          </div>
+          <div class="rule-box">
+            <span>Max Open Trades</span>
+            <span>2</span>
+          </div>
+          <div class="rule-box">
+            <span>Sessions</span>
+            <span>London + NY</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Simple Pricing</div>
+        <h2>Choose Your Plan</h2>
+        <p>One-time or subscription. All plans include updates and support.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <h3>Starter</h3>
+          <div class="price">$30<span></span></div>
+          <div class="period">One-time payment</div>
+          <ul class="price-features">
+            <li>1 MT5 Account License</li>
+            <li>All major pairs</li>
+            <li>Full strategy access</li>
+            <li>Email support</li>
+            <li>Lifetime for 6 months</li>
+          </ul>
+          <button class="btn btn-outline" style="width:100%" onclick="window.location.href='/register'">Get Starter</button>
+        </div>
+
+        <div class="price-card popular">
+          <div class="popular-badge">MOST POPULAR</div>
+          <h3>Pro</h3>
+          <div class="price">$90<span></span></div>
+          <div class="period">One-time payment</div>
+          <ul class="price-features">
+            <li>3 MT5 Account Licenses</li>
+            <li>All major + cross pairs</li>
+            <li>Priority support</li>
+            <li>Lifetime for 12 months</li>
+            <li>Strategy guide included</li>
+          </ul>
+          <button class="btn btn-primary" style="width:100%" onclick="window.location.href='/register'">Get Pro</button>
+        </div>
+
+        <div class="price-card">
+          <h3>Lifetime</h3>
+          <div class="price">$300<span></span></div>
+          <div class="period">One-time payment</div>
+          <ul class="price-features">
+            <li>Unlimited accounts</li>
+            <li>Lifetime updates</li>
+            <li>Priority + WhatsApp support</li>
+            <li>Custom risk presets</li>
+            <li>Early access to new versions</li>
+          </ul>
+          <button class="btn btn-outline" style="width:100%" onclick="window.location.href='/register'">Get Lifetime</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background: var(--light);">
+    <div class="container">
+      <div class="section-header">
+        <div class="eyebrow">Questions</div>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Does MegaFXPro guarantee profits?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              No. No trading system can guarantee profits. Forex trading involves substantial risk of loss. MegaFXPro is a tool that applies a defined strategy with strict risk rules. Past results do not guarantee future performance.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Which brokers and platforms are supported?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              MegaFXPro is built for MetaTrader 5. It works with any MT5 broker that allows Expert Advisors. We recommend brokers with low spreads and reliable execution (especially for the London and New York sessions).
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Can I use it on multiple accounts?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Yes. The Starter plan allows 1 account, Pro allows 3 accounts, and Lifetime allows unlimited accounts. Each license is locked to specific MT5 account numbers that you provide.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Do I need a VPS?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Strongly recommended. A VPS keeps your MetaTrader 5 running 24/5 even when your computer is off. This is essential for consistent performance of any automated strategy.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            How do I receive updates?
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              When a new version is released, you will receive an email with the download link and changelog. Simply replace the old file in your MT5 Experts folder and recompile if needed.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Ready to put MegaFXPro to work?</h2>
+      <p>Join traders who want a clear, rules-based system with proper risk management instead of emotional decision-making.</p>
+      <button class="btn btn-accent btn-lg" onclick="window.location.href='/register'">Create Your Account</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="logo">
+            <img src="/logo.png" alt="MegaFXPro" style="height:36px;width:auto;border-radius:8px;margin-right:8px" />
+            MegaFXPro
+          </a>
+          <p>Professional MetaTrader 5 Expert Advisor focused on trend pullbacks and strict capital protection.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#how-it-works">How it Works</a>
+          <a href="#features">Features</a>
+          <a href="#strategy">Strategy</a>
+          <a href="#pricing">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="#faq">FAQ</a>
+          <a href="#" onclick="window.location.href='/login'">Member Login</a>
+          <a href="mailto:agentisaac1010@gmail.com">agentisaac1010@gmail.com</a>
+          <a href="tel:+256779019391">0779019391</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#">Terms of Service</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Risk Disclosure</a>
+        </div>
+      </div>
+
+      <div class="risk-disclaimer">
+        <strong>Risk Warning:</strong> Trading foreign exchange on margin carries a high level of risk and may not be suitable for all investors. The high degree of leverage can work against you as well as for you. Before deciding to trade foreign exchange you should carefully consider your investment objectives, level of experience, and risk appetite. The possibility exists that you could sustain a loss of some or all of your initial investment and therefore you should not invest money that you cannot afford to lose. Past performance is not indicative of future results. MegaFXPro is a software tool and does not guarantee profits.
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 MegaFXPro. All rights reserved.</div>
+        <div>Built for MetaTrader 5</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LOGIN / SIGNUP MODAL -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h3 id="modal-title">Create Account</h3>
+      <p id="modal-desc">Start your MegaFXPro journey. You’ll receive license instructions by email.</p>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="John Trader" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="you@email.com" />
+      </div>
+      <div class="form-group" id="password-group">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="••••••••" />
+      </div>
+      <div class="form-group" id="account-group" style="display:none;">
+        <label>MT5 Account Number (optional)</label>
+        <input type="text" id="mt5account" placeholder="12345678" />
+      </div>
+
+      <button class="btn btn-primary" onclick="handleSubmit()">Continue</button>
+      <p style="text-align:center;margin-top:16px;font-size:0.85rem;color:var(--gray);">
+        Already have an account? <a href="#" onclick="switchModal('login')" style="color:var(--primary);font-weight:600;">Log in</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+    });
+
+    // FAQ accordion
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    // Modal
+    let currentMode = 'signup';
+
+    function openModal(mode) {
+      currentMode = mode;
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const desc = document.getElementById('modal-desc');
+      const accountGroup = document.getElementById('account-group');
+
+      if (mode === 'login') {
+        title.textContent = 'Welcome Back';
+        desc.textContent = 'Log in to access your licenses, downloads, and support.';
+        accountGroup.style.display = 'none';
+      } else {
+        title.textContent = 'Create Account';
+        desc.textContent = 'Start your MegaFXPro journey. You’ll receive license instructions by email.';
+        accountGroup.style.display = 'block';
+      }
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+    }
+
+    function switchModal(mode) {
+      openModal(mode);
+    }
+
+    function handleSubmit() {
+      const email = document.getElementById('email').value;
+      if (!email) {
+        alert('Please enter your email address.');
+        return;
+      }
+      alert('Thank you! This is a demo website.\n\nIn the live version you would now be registered / logged in and redirected to your member dashboard where you can download the EA and manage licenses.\n\nNext step: connect a real backend (auth + payments + license system).');
+      closeModal();
+    }
+
+    // Close modal on overlay click
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') closeModal();
+    });
+
+    function toggleMobile() {
+      alert('Mobile menu can be expanded in the next version. For now use the desktop navigation or the buttons.');
+    }
+  </script>
+</body>
+</html>
